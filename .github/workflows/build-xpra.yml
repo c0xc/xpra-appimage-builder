@@ -71,13 +71,10 @@ jobs:
         id: prepare
         run: |
           set -euo pipefail
-          IMAGE_NAME="ghcr.io/${{ github.repository_owner }}/xpra-appimage-builder/xpra-appimg-builder-centos8"
-          IMAGE_NAME_DAILY="ghcr.io/c0xc/xpra-appimage/builder"
+          IMAGE_NAME="ghcr.io/${{ github.repository_owner }}/xpra-appimage-builder/build-env-centos8"
           LATEST_IMAGE="$IMAGE_NAME:latest"
-          LATEST_IMAGE_DAILY="$IMAGE_NAME_DAILY:latest"
           THIS_MONTH="$(date +%Y%m)"
           MONTHLY_IMAGE="$IMAGE_NAME:monthly-$THIS_MONTH"
-          MONTHLY_IMAGE_DAILY="$IMAGE_NAME_DAILY:monthly-$THIS_MONTH"
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.repository_owner }}" --password-stdin
 
           image_month () {
@@ -94,7 +91,7 @@ jobs:
               echo ":latest is from a previous month; rebuilding"
             fi
           elif [ "${{ env.REUSE_MONTHLY_IMAGE }}" = "true" ]; then
-            GHCR_REPO="${{ github.repository_owner }}/xpra-appimage-builder/xpra-appimg-builder-centos8"
+            GHCR_REPO="${{ github.repository_owner }}/xpra-appimage-builder/build-env-centos8"
             GHCR_TOKEN="$(curl -s -u "${{ github.repository_owner }}:${{ secrets.GITHUB_TOKEN }}" \
               "https://ghcr.io/token?scope=repository:$GHCR_REPO:pull" \
               | jq -r '.token // empty')" || true
@@ -124,15 +121,10 @@ jobs:
 
           if [ "${{ env.PUSH_IMAGE }}" = "true" ]; then
             docker push "$LATEST_IMAGE"
-            docker tag "$LATEST_IMAGE" "$LATEST_IMAGE_DAILY"
-            docker push "$LATEST_IMAGE_DAILY"
             if [ "$build_fresh" = "true" ] && [ "${{ env.REUSE_MONTHLY_IMAGE }}" = "true" ]; then
               echo "Tagging and pushing: $MONTHLY_IMAGE"
               docker tag "$LATEST_IMAGE" "$MONTHLY_IMAGE"
               docker push "$MONTHLY_IMAGE"
-              echo "Tagging and pushing: $MONTHLY_IMAGE_DAILY"
-              docker tag "$LATEST_IMAGE" "$MONTHLY_IMAGE_DAILY"
-              docker push "$MONTHLY_IMAGE_DAILY"
             fi
           else
             echo "PUSH_IMAGE is not true; image stays local on the runner"
@@ -144,7 +136,7 @@ jobs:
 
       - name: Run build script
         run: |
-          LATEST_IMAGE="ghcr.io/${{ github.repository_owner }}/xpra-appimage-builder/xpra-appimg-builder-centos8:latest"
+          LATEST_IMAGE="ghcr.io/${{ github.repository_owner }}/xpra-appimage-builder/build-env-centos8:latest"
           docker run --rm \
             -e USE_FORK="${{ env.USE_FORK }}" \
             -e REPO_URL="${{ env.REPO_URL }}" \
