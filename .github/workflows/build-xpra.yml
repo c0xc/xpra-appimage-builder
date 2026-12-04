@@ -73,8 +73,11 @@ jobs:
           set -euo pipefail
           IMAGE_NAME="ghcr.io/${{ github.repository_owner }}/xpra-appimage-builder/build-env-centos8"
           LATEST_IMAGE="$IMAGE_NAME:latest"
+          # THIS_MONTH is compared with image_month(), which reports %Y%m
           THIS_MONTH="$(date +%Y%m)"
-          MONTHLY_IMAGE="$IMAGE_NAME:monthly-$THIS_MONTH"
+          # tag date in %Y-%m form: push_builder.sh and the consumer pull loop use that format
+          MONTHLY_SUFFIX="$(date +%Y-%m)"
+          MONTHLY_IMAGE="$IMAGE_NAME:monthly-$MONTHLY_SUFFIX"
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.repository_owner }}" --password-stdin
 
           image_month () {
